@@ -1,0 +1,9 @@
+node_modules/
+build-dry/
+build_headless/
+WebUI/dist/
+WebUI/public/banks/
+*.user
+*.suo
+*.log
+__pycache__/
