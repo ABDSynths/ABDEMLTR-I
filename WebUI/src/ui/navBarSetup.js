@@ -1,13 +1,13 @@
 import {
   CompactStereoVu,
-  THEME_FAMILIES,
+  NAV_REDO_SVG,
+  NAV_UNDO_SVG,
+  buildStandardHelpMenu,
+  buildStandardViewMenu,
   createKitStatusPill,
   createMidiActivityLed,
 } from '@abdsynths/shared/components';
 import { t } from '../i18n/index.js';
-
-const UNDO_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>';
-const REDO_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>';
 
 export function buildEmulator1NavMenus() {
   return [
@@ -17,6 +17,7 @@ export function buildEmulator1NavMenus() {
       items: [
         { label: 'Init Patch', labelEs: 'Inicializar Patch', action: 'initPatch', shortcut: 'Ctrl+N' },
         { label: 'Presets / Banks', labelEs: 'Presets / Bancos', action: 'tabPresets', shortcut: 'Ctrl+B' },
+        { label: 'Unified Bank Manager...', labelEs: 'Gestor de Bancos (Workspace)...', action: 'openUnifiedBankManager' },
         { label: 'Open .abdbank...', labelEs: 'Abrir .abdbank...', action: 'openAbdbank', shortcut: 'Ctrl+O' },
       ],
     },
@@ -40,37 +41,12 @@ export function buildEmulator1NavMenus() {
         { label: 'Show / Hide Keyboard', labelEs: 'Mostrar / Ocultar Teclado', action: 'toggleKeyboard' },
         { separator: true },
         { label: 'Diagnostic Probe', labelEs: 'Sonda de Diagnóstico', action: 'diagnosticProbe' },
+        { label: 'MIDI Monitor...', labelEs: 'Monitor MIDI...', action: 'openMidiMonitor', shortcut: 'Ctrl+Shift+L' },
         { label: 'Audio & MIDI Settings', labelEs: 'Ajustes Audio y MIDI', action: 'audioMidiSettings', shortcut: 'Ctrl+,' },
       ],
     },
-    {
-      name: 'View',
-      nameEs: 'Vista',
-      items: [
-        {
-          label: 'Theme',
-          labelEs: 'Tema',
-          submenu: [
-            { label: 'Toggle Dark / Light', labelEs: 'Alternar Claro / Oscuro', action: 'togglePolarity' },
-            { separator: true },
-            ...THEME_FAMILIES.map((f) => ({ label: f.label, labelEs: f.label, action: 'setThemeFamily', value: f.family })),
-          ],
-        },
-        {
-          label: 'Language',
-          labelEs: 'Idioma',
-          submenu: [
-            { label: 'Español', labelEs: 'Español', action: 'switchLocale', value: 'es' },
-            { label: 'English', labelEs: 'English', action: 'switchLocale', value: 'en' },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'Help',
-      nameEs: 'Ayuda',
-      items: [{ label: 'About ABDEMLTR-I...', labelEs: 'Acerca de ABDEMLTR-I...', action: 'about' }],
-    },
+    buildStandardViewMenu({ toggleKeyboard: true }),
+    buildStandardHelpMenu({ aboutLabel: 'About ABDEMLTR-I...', aboutLabelEs: 'Acerca de ABDEMLTR-I...' }),
   ];
 }
 
@@ -84,13 +60,13 @@ export function createNavRightHud(polarity, locale, cb = {}) {
   prBtn.addEventListener('click', () => cb.onOpenPianoRoll?.());
 
   const undoBtn = document.createElement('button');
-  undoBtn.type = 'button'; undoBtn.className = 'e1-nav-btn'; undoBtn.innerHTML = UNDO_SVG;
+  undoBtn.type = 'button'; undoBtn.className = 'e1-nav-btn'; undoBtn.innerHTML = NAV_UNDO_SVG;
   undoBtn.title = t('nav.undo'); undoBtn.setAttribute('aria-label', t('nav.undo'));
   undoBtn.disabled = true; undoBtn.dataset.navPriority = '2';
   undoBtn.addEventListener('click', () => cb.onUndo?.());
 
   const redoBtn = document.createElement('button');
-  redoBtn.type = 'button'; redoBtn.className = 'e1-nav-btn'; redoBtn.innerHTML = REDO_SVG;
+  redoBtn.type = 'button'; redoBtn.className = 'e1-nav-btn'; redoBtn.innerHTML = NAV_REDO_SVG;
   redoBtn.title = t('nav.redo'); redoBtn.setAttribute('aria-label', t('nav.redo'));
   redoBtn.disabled = true; redoBtn.dataset.navPriority = '2';
   redoBtn.addEventListener('click', () => cb.onRedo?.());

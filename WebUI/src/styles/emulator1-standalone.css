@@ -34,11 +34,21 @@ html, body, #app {
 .e1-top-lcd-host { flex: 1 1 auto; min-width: 0; }
 .e1-lcd-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 
+.abd-theme-bg {
+  background-image: var(--abd-bg-lighting);
+  background-blend-mode: normal;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
 .e1-main-body {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-block-size: 0;
   overflow-y: auto;
   padding: 10px 14px;
+  background: var(--color-bg-base);
 }
 
 .e1-nav-hud {

@@ -1,5 +1,6 @@
 import {
   AboutDialog,
+  MidiMonitorModal,
   PianoRollModal,
   createModalDialog,
   encodeNotesToMidiBytes,
@@ -14,6 +15,7 @@ export function createEmulator1ToolsModals(bridge) {
   let playTimer = null;
   let bpm = 120;
   let aboutDialog = null;
+  let midiMon = null;
 
   function stopPlayback() {
     if (playTimer) { clearInterval(playTimer); playTimer = null; }
@@ -149,12 +151,21 @@ export function createEmulator1ToolsModals(bridge) {
     aboutDialog.open();
   }
 
+  function openMidiMonitor() {
+    if (!midiMon) {
+      midiMon = new MidiMonitorModal({ id: 'e1-midi-monitor', title: 'ABDEMLTR-I — MIDI Monitor', locale: getLocale() });
+      midiMon.wrapBridge(bridge, { dir: 'int', source: 'ABDEMLTR-I' });
+    }
+    midiMon.toggle();
+  }
+
   return {
     openPianoRoll: () => ensurePianoRoll().open(0),
     loadSequenceInPianoRoll,
     openDiagnosticProbe,
+    openMidiMonitor,
     openAbout,
-    setLocale: (loc) => { pianoRoll?.setLocale?.(loc); },
-    destroy: () => { stopPlayback(); pianoRoll?.destroy?.(); probeDialog?.destroy?.(); aboutDialog?.destroy?.(); },
+    setLocale: (loc) => { pianoRoll?.setLocale?.(loc); midiMon?.setLocale?.(loc); },
+    destroy: () => { stopPlayback(); pianoRoll?.destroy?.(); probeDialog?.destroy?.(); midiMon?.destroy?.(); aboutDialog?.destroy?.(); },
   };
 }

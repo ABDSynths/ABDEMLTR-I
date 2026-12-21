@@ -7,7 +7,7 @@ const i18n = createSynthI18n({
   es: deepMergeLocales(SHARED_ES, es),
 }, { storageKey: 'abdemltri.locale', defaultLocale: 'es' });
 
-export const initI18n = (loc) => i18n.init(loc);
+export const initI18n = (loc) => { i18n.setLocale(loc || i18n.getLocale()); return i18n.getLocale(); };
 export const getLocale = () => i18n.getLocale();
 export const setLocale = (loc) => i18n.setLocale(loc);
 export const t = (key, vars) => i18n.t(key, vars);

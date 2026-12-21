@@ -2,7 +2,7 @@ import { mountUniversalLcd } from '@abdsynths/shared/components';
 
 export function mountTopLcdBar(hostEl, bridge, displayBus, cb = {}) {
   if (!hostEl) return { sync() {}, destroy() {} };
-  hostEl.className = 'e1-top-lcd-bar';
+  hostEl.classList.add('e1-top-lcd-bar');
   const lcdHost = document.createElement('div');
   lcdHost.className = 'e1-top-lcd-host';
   const actions = document.createElement('div');

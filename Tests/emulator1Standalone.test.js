@@ -3,6 +3,8 @@ import { buildEmulator1NavMenus } from '../WebUI/src/ui/navBarSetup.js';
 import { createEmulator1Bridge } from '../WebUI/src/bridge/emulator1Bridge.js';
 import { getThemeFamily } from '@abdsynths/shared/components';
 
+import { mountStandaloneEmulator1 } from '../WebUI/src/main.js';
+
 describe('ABDEMLTR-I Standalone', () => {
   it('registers emulator1 theme family with dark and light variants', () => {
     const fam = getThemeFamily('emulator1');
@@ -28,5 +30,16 @@ describe('ABDEMLTR-I Standalone', () => {
     expect(bridge.getPresetName()).toBe('E1 Vibrato Split (Init)');
     bridge.loadBankSequence({ name: 'Test', notes: [] });
     expect(onLoadSeq).toHaveBeenCalledTimes(1);
+  });
+
+  it('mounts standalone shell, navbar, LCD, panel and keyboard into DOM without errors', () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    const app = mountStandaloneEmulator1(root);
+    expect(root.querySelector('.abd-standalone-nav')).toBeTruthy();
+    expect(root.querySelector('.abd-standalone-body')?.children.length).toBeGreaterThan(0);
+    expect(root.querySelector('#piano-keyboard')).toBeTruthy();
+    app.destroy();
+    root.remove();
   });
 });

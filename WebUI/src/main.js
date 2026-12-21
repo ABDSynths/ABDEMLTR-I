@@ -1,8 +1,9 @@
 import '@abdsynths/midi-keyb/keyboard.css';
 import '@abdsynths/shared/styles';
 import './styles/emulator1-standalone.css';
-
 import { createStandaloneSynthShell, createThemeManager } from '@abdsynths/shared/components';
+import { ensureWorkspaceGate } from '@abdsynths/shared/components/BankManager/index.js';
+import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
 import { createEmulator1EnginePanel } from '@abdsynths/shared/components/synth-engines';
 import { createDisplayStateBus } from '@abdsynths/shared/components/unit-kit';
 import { createEmulator1Bridge } from './bridge/emulator1Bridge.js';
@@ -12,6 +13,7 @@ import { mountTopLcdBar } from './ui/topLcdBar.js';
 import { createEmulator1ToolsModals } from './ui/toolsModals.js';
 import { createEmulator1PatchHistory } from './ui/patchHistory.js';
 import { createEmulator1SettingsController } from './ui/settingsWiring.js';
+import { openEmulator1UnifiedBankModal } from './ui/bankSetup.js';
 import { mountStandaloneKeyboard } from './ui/keyboardMount.js';
 
 export function mountStandaloneEmulator1(rootEl, options = {}) {
@@ -27,8 +29,7 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
   let activeFamily = themeMgr.getFamily();
 
   const displayBus = createDisplayStateBus();
-  let panel = null; let shell = null; let kbd = null; let topLcd = null; let rafId = 0;
-  let kbdVisible = true;
+  let panel = null; let shell = null; let kbd = null; let topLcd = null; let rafId = 0; let kbdVisible = true;
   tools = createEmulator1ToolsModals(bridge);
   const settings = createEmulator1SettingsController(bridge, {
     getLocale: () => locale,
@@ -54,6 +55,7 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
     if (pol === 'light' || pol === 'dark') themeMgr.setScheme(pol);
     activeFamily = themeMgr.getFamily(); polarity = themeMgr.getRenderedScheme();
     const id = polarity === 'light' ? (activeFamily.lightId || 'emulator1-light') : (activeFamily.darkId || 'emulator1-dark');
+    if (shell) { shell.themeFamily = activeFamily.id || 'emulator1'; shell.applyTheme(id); }
     document.documentElement.setAttribute('data-theme', id);
     document.body.setAttribute('data-theme', id);
     hud.setPolarity(polarity);
@@ -65,7 +67,7 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
     panel?.setLocale?.(locale);
     tools.setLocale(locale);
     settings.setLocale(locale);
-    shell?.setLocale?.(locale);
+    shell?.navBar?.setLocale?.(locale);
   }
 
   const bankInput = document.createElement('input');
@@ -76,24 +78,34 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
   });
 
   shell = createStandaloneSynthShell(rootEl, {
+    unitId: 'abdemltri',
+    themeFamily: activeFamily.id || 'emulator1',
+    initialPolarity: polarity,
+    viewMode: 'unified',
     className: 'e1-standalone-shell',
-    navConfig: {
-      brandTitle: 'ABDEMLTR-I',
-      brandSubtitle: 'E-mu Emulator I (1981)',
+    navBar: {
+      brand: { title: 'ABDEMLTR-I', subtitle: 'E-mu Emulator I (1981)' },
+      brandPosition: 'tabs',
       menus: buildEmulator1NavMenus(),
       rightSlot: hud.el,
       locale,
+      enableGlobalShortcuts: true,
       onAction: (act, val) => {
         if (act === 'initPatch') { bridge.initPatch(); panel?.syncFromBridge(); topLcd?.sync(); }
         else if (act === 'tabPresets') panel?.shell?.selectTab?.('presets', false);
         else if (act === 'tabSynth') panel?.shell?.selectTab?.('emulator1', false);
         else if (act === 'openAbdbank') bankInput.click();
+        else if (act === 'openUnifiedBankManager') openEmulator1UnifiedBankModal({ bridge, locale });
         else if (act === 'undo') history.undo();
         else if (act === 'redo') history.redo();
         else if (act === 'panic') bridge.allNotesOff();
         else if (act === 'pianoRoll') tools.openPianoRoll();
-        else if (act === 'toggleKeyboard') { kbdVisible = !kbdVisible; shell.keyboardSlot.hidden = !kbdVisible; }
+        else if (act === 'toggleKeyboard') {
+          kbdVisible = !kbdVisible;
+          if (shell.keyboardEl) shell.keyboardEl.hidden = !kbdVisible;
+        }
         else if (act === 'diagnosticProbe') tools.openDiagnosticProbe();
+        else if (act === 'openMidiMonitor') tools.openMidiMonitor();
         else if (act === 'audioMidiSettings') void settings.open();
         else if (act === 'togglePolarity') applyTheme(activeFamily, polarity === 'dark' ? 'light' : 'dark');
         else if (act === 'setThemeFamily') applyTheme(val, polarity);
@@ -104,20 +116,18 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
   });
 
   rootEl.appendChild(bankInput);
-  topLcd = mountTopLcdBar(shell.lcdSlot, bridge, displayBus, { onOpenAbdbank: () => bankInput.click() });
-  panel = createEmulator1EnginePanel(shell.mainSlot, bridge, { locale, showHeaderBar: true });
-  kbd = mountStandaloneKeyboard(shell.keyboardSlot, bridge);
+  shell.topStripEl.hidden = true;
+  shell.bodyEl.classList.add('e1-main-body');
+  panel = createEmulator1EnginePanel(shell.bodyEl, bridge, { locale, showHeaderBar: true });
+  panel?.shell?.selectTab?.('emulator1', false);
+  kbd = mountStandaloneKeyboard(shell.keyboardEl, bridge);
   applyTheme(activeFamily, polarity);
+  if (bridge.isNative) void ensureWorkspaceGate({ storageDriver: createWorkspaceStorageDriver({}), locale, synthName: 'ABDEMLTR-I' });
 
   const prevSnap = { ...bridge.getState() };
   bridge.subscribe((ev) => {
-    if (ev?.type === 'paramChanged') {
-      history.pushChange(ev.key, prevSnap[ev.key], ev.value);
-      prevSnap[ev.key] = ev.value;
-    } else if (ev?.type === 'presetLoaded') {
-      Object.assign(prevSnap, bridge.getState());
-      topLcd?.sync();
-    }
+    if (ev?.type === 'paramChanged') { history.pushChange(ev.key, prevSnap[ev.key], ev.value); prevSnap[ev.key] = ev.value; }
+    else if (ev?.type === 'presetLoaded') { Object.assign(prevSnap, bridge.getState()); topLcd?.sync(); }
   });
 
   const poll = () => {
@@ -129,16 +139,7 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
   };
   rafId = requestAnimationFrame(poll);
 
-  return {
-    destroy() {
-      cancelAnimationFrame(rafId);
-      panel?.destroy?.(); topLcd?.destroy?.(); kbd?.destroy?.();
-      tools.destroy(); settings.destroy(); hud.destroy(); shell?.destroy?.();
-    },
-  };
+  document.body?.classList.add('is-ready');
+  return { destroy() { cancelAnimationFrame(rafId); panel?.destroy?.(); topLcd?.destroy?.(); kbd?.destroy?.(); tools.destroy(); settings.destroy(); hud.destroy(); shell?.destroy?.(); } };
 }
-
-if (typeof document !== 'undefined') {
-  const appEl = document.getElementById('app');
-  if (appEl) mountStandaloneEmulator1(appEl);
-}
+if (typeof document !== 'undefined') { const appEl = document.getElementById('app'); if (appEl) mountStandaloneEmulator1(appEl); }
