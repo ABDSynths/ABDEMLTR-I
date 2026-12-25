@@ -1,0 +1,46 @@
+{
+  "$schema": "../ABDShared/Contracts/synth_manifest.schema.json",
+  "schemaVersion": "1.0.0",
+  "productId": "abdemltri",
+  "archetype": "dedicated_synth",
+  "brand": {
+    "title": "ABDEMLTR-I",
+    "subtitle": "ABDEMLTR-I Synthesizer"
+  },
+  "theme": {
+    "defaultFamily": "emulator1",
+    "defaultPolarity": "dark",
+    "chassisMaterial": "anodized-dark",
+    "cheekStyle": "none"
+  },
+  "engine": {
+    "typeId": "emulator1_synth",
+    "contractId": null,
+    "parameterSpecId": "emu_emulator1_parameter_spec",
+    "modulationMatrixId": null,
+    "surfaceMode": "unitkit_blocks"
+  },
+  "banks": {
+    "mode": "sampler",
+    "abdModelFolder": "ABDEMLTR-I",
+    "scopeModels": [
+      "abdemltri"
+    ],
+    "graduatesFromBaseRompler": true
+  },
+  "fxRack": [],
+  "tools": {
+    "arpeggiator": true,
+    "chordModal": false,
+    "mpcPads": true,
+    "pianoRoll": true,
+    "controlSequencer": false,
+    "midiLearn": true,
+    "performanceDeck": false,
+    "liveSysExInspector": false
+  },
+  "custom": {
+    "cppHooks": null,
+    "webEntry": null
+  }
+}

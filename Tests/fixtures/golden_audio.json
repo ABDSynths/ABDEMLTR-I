@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "engineId": "emulator1_synth",
+  "rmsL": 0.50902745,
+  "rmsR": 0.50902745,
+  "peakL": 1.35046315,
+  "peakR": 1.35046315,
+  "dcL": 0.00180548,
+  "dcR": 0.00180548,
+  "lowBandRms": 0.46310196,
+  "midBandRms": 0.18951557,
+  "highBandRms": 0.02071204,
+  "zeroCrossRate": 0.00261111,
+  "nanInfCount": 0
+}

@@ -1,11 +1,12 @@
 import '@abdsynths/midi-keyb/keyboard.css';
 import '@abdsynths/shared/styles';
 import './styles/emulator1-standalone.css';
-import { createStandaloneSynthShell, createThemeManager } from '@abdsynths/shared/components';
+import { createStandaloneSynthShell } from '@abdsynths/shared/components/UnitKit/unitStandaloneShell.js';
+import { createThemeManager } from '@abdsynths/shared/components/Theme/ThemeManager.js';
 import { ensureWorkspaceGate } from '@abdsynths/shared/components/BankManager/index.js';
 import { createWorkspaceStorageDriver } from '@abdsynths/shared/utils/BanksStorage/index.js';
-import { createEmulator1EnginePanel } from '@abdsynths/shared/components/synth-engines';
-import { createDisplayStateBus } from '@abdsynths/shared/components/unit-kit';
+import { createEmulator1EnginePanel } from '@abdsynths/shared/components/SynthEngines/Emulator1/Emulator1EnginePanel.js';
+import { createDisplayStateBus } from '@abdsynths/shared/components/LcdDisplay/displayStateBus.js';
 import { createEmulator1Bridge } from './bridge/emulator1Bridge.js';
 import { getLocale, initI18n, setLocale } from './i18n/index.js';
 import { buildEmulator1NavMenus, createNavRightHud } from './ui/navBarSetup.js';
@@ -13,7 +14,6 @@ import { mountTopLcdBar } from './ui/topLcdBar.js';
 import { createEmulator1ToolsModals } from './ui/toolsModals.js';
 import { createEmulator1PatchHistory } from './ui/patchHistory.js';
 import { createEmulator1SettingsController } from './ui/settingsWiring.js';
-import { openEmulator1UnifiedBankModal } from './ui/bankSetup.js';
 import { mountStandaloneKeyboard } from './ui/keyboardMount.js';
 
 export function mountStandaloneEmulator1(rootEl, options = {}) {
@@ -95,7 +95,7 @@ export function mountStandaloneEmulator1(rootEl, options = {}) {
         else if (act === 'tabPresets') panel?.shell?.selectTab?.('presets', false);
         else if (act === 'tabSynth') panel?.shell?.selectTab?.('emulator1', false);
         else if (act === 'openAbdbank') bankInput.click();
-        else if (act === 'openUnifiedBankManager') openEmulator1UnifiedBankModal({ bridge, locale });
+        else if (act === 'openUnifiedBankManager') void import('./ui/bankSetup.js').then((m) => m.openEmulator1UnifiedBankModal({ bridge, locale }));
         else if (act === 'undo') history.undo();
         else if (act === 'redo') history.redo();
         else if (act === 'panic') bridge.allNotesOff();

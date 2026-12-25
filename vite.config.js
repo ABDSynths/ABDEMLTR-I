@@ -1,80 +1,16 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { createSharedBanksPlugin } from '../ABDShared/Assets/banks/serveSharedBanksPlugin.js';
+import { createSynthViteConfig } from '../ABDShared/Components/StandaloneHost/createSynthViteConfig.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const sharedRoot = path.resolve(__dirname, '..', 'ABDShared');
-const sharedAssetsRoot = path.resolve(sharedRoot, 'Assets');
-const sharedAssetsDir = path.resolve(sharedAssetsRoot, 'assets');
-const bankManagerWorkspaceRoot = path.resolve(__dirname, '..', 'ABDBankManager', 'packages', 'workspace', 'src');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig({
-  root: path.resolve(__dirname, 'WebUI'),
-  base: './',
-  resolve: {
-    alias: {
-      '@abdsynths/bank-manager-workspace': path.join(bankManagerWorkspaceRoot, 'index.js'),
-    },
-  },
-  plugins: [
-    {
-      name: 'serve-and-copy-emulator1-assets',
-      configureServer(server) {
-        const isInside = (fp, rootDir) => fp === rootDir || fp.startsWith(rootDir + path.sep);
-        server.middlewares.use('/wasm', (req, res, next) => {
-          const wasmRoot = path.resolve(__dirname, 'WebUI', 'src', 'wasm');
-          const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '');
-          const fp = path.resolve(wasmRoot, rel);
-          if (isInside(fp, wasmRoot) && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
-            res.setHeader('Content-Type', fp.endsWith('.wasm') ? 'application/wasm' : 'application/javascript; charset=utf-8');
-            fs.createReadStream(fp).pipe(res);
-            return;
-          }
-          next();
-        });
-        server.middlewares.use('/assets', (req, res, next) => {
-          const rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '');
-          const pA = path.resolve(sharedAssetsDir, rel);
-          const pB = path.resolve(sharedAssetsRoot, rel);
-          const candidate = isInside(pA, sharedAssetsDir) && fs.existsSync(pA) && fs.statSync(pA).isFile()
-            ? pA
-            : (isInside(pB, sharedAssetsRoot) && fs.existsSync(pB) && fs.statSync(pB).isFile() ? pB : '');
-          if (candidate) {
-            const ext = path.extname(candidate).toLowerCase();
-            res.setHeader('Content-Type', ext === '.webp' ? 'image/webp' : ext === '.png' ? 'image/png' : ext === '.svg' ? 'image/svg+xml' : 'application/octet-stream');
-            fs.createReadStream(candidate).pipe(res);
-            return;
-          }
-          next();
-        });
-      },
-      closeBundle() {
-        const distAssets = path.resolve(__dirname, 'WebUI', 'dist', 'assets');
-        for (const rel of [
-          path.join('models', 'emu-emulator1.webp'),
-          path.join('backgrounds', 'bg_tile512.webp'),
-        ]) {
-          const srcA = path.resolve(sharedAssetsDir, rel);
-          const srcB = path.resolve(sharedAssetsRoot, rel);
-          const src = fs.existsSync(srcA) ? srcA : (fs.existsSync(srcB) ? srcB : '');
-          if (!src) continue;
-          const dst = path.join(distAssets, rel);
-          fs.mkdirSync(path.dirname(dst), { recursive: true });
-          fs.copyFileSync(src, dst);
-        }
-      },
-    },
-    createSharedBanksPlugin('emu-emulator1', path.resolve(__dirname, 'WebUI', 'dist')),
+export default defineConfig(createSynthViteConfig({
+  synthRoot: __dirname,
+  devPort: 5368,
+  bankModelId: 'emu-emulator1',
+  sharedAssets: [
+    'models/emu-emulator1.webp',
+    'backgrounds/bg_tile512.webp',
   ],
-  server: {
-    fs: { allow: ['..', sharedRoot] },
-  },
-  build: {
-    outDir: path.resolve(__dirname, 'WebUI', 'dist'),
-    emptyOutDir: true,
-    assetsInlineLimit: 0,
-  },
-});
+}));

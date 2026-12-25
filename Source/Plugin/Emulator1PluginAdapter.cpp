@@ -93,6 +93,8 @@ void Emulator1PluginEngine::reset() noexcept
 {
     engine_.reset();
     probe_.reset();
+    for (auto& s : scopeRing_) s.store(0.0f, std::memory_order_relaxed);
+    scopeWritePos_.store(0u, std::memory_order_release);
     peakL_.store(0.0f, std::memory_order_relaxed);
     peakR_.store(0.0f, std::memory_order_relaxed);
 }
@@ -246,7 +248,7 @@ bool Emulator1PluginEngine::renderBlock(float* outL, float* outR, int numSamples
     {
         pkL = std::max(pkL, std::fabs(outL[i]));
         pkR = std::max(pkR, std::fabs(right[i]));
-        scopeRing_[wp % kScopeSize] = 0.5f * (outL[i] + right[i]);
+        scopeRing_[wp % kScopeSize].store(0.5f * (outL[i] + right[i]), std::memory_order_relaxed);
         ++wp;
     }
     scopeWritePos_.store(wp, std::memory_order_release);

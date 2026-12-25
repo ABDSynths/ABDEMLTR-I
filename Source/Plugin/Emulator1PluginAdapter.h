@@ -101,7 +101,7 @@ private:
     std::array<abd::plugin::ParamDescriptor, kParamCount> descriptors_ {};
     abd::plugin::ParamGroupRegistry groups_ {};
     abd::plugin::SpscQueue<UiCommand, 64> uiCmdQueue_ {};
-    std::array<float, kScopeSize> scopeRing_ {};
+    std::array<std::atomic<float>, kScopeSize> scopeRing_ {};
     std::atomic<std::uint32_t> scopeWritePos_ { 0 };
     std::atomic<float> peakL_ { 0.0f };
     std::atomic<float> peakR_ { 0.0f };

@@ -4,11 +4,11 @@ REM ============================================================
 REM start.bat -- Servidor de desarrollo local para ABDEMLTR-I WebUI
 REM (E-mu Emulator I (1981) Standalone)
 REM
-REM Uso: start.bat           (abre navegador por defecto en http://localhost:5360)
-REM      start.bat nobrowser (solo levanta Vite en http://localhost:5360)
+REM Uso: start.bat           (abre navegador por defecto en http://localhost:5368)
+REM      start.bat nobrowser (solo levanta Vite en http://localhost:5368)
 REM ============================================================
 
-set "PORT=5360"
+set "PORT=5368"
 set "URL=http://localhost:%PORT%"
 
 where node >nul 2>nul

@@ -63,7 +63,7 @@ std::string Emulator1PluginEngine::getTelemetryJson() const
     for (std::size_t i = 0; i < kScopeSize; ++i)
     {
         if (i > 0) os << ',';
-        os << scopeRing_[(wp + i) % kScopeSize];
+        os << scopeRing_[(wp + i) % kScopeSize].load(std::memory_order_relaxed);
     }
     os << "]}";
     return os.str();
